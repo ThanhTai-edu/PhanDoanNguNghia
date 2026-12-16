@@ -45,12 +45,12 @@ code { font-family: var(--mono); font-size: .85em; background: var(--paper-2); p
   background: rgba(250, 246, 236, .94); backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--rule);
 }
-.logo { display: flex; align-items: baseline; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: .01em; }
+.logo { white-space: nowrap; display: flex; align-items: baseline; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: .01em; }
 .logo small { font-weight: 400; font-style: italic; color: var(--ink-soft); font-size: 14px; }
 .logo-mark { color: var(--accent); font-size: 20px; }
 .menu-btn { display: none; border: 1px solid var(--rule); background: none; font: inherit; font-size: 14px; padding: 4px 10px; cursor: pointer; color: var(--ink); }
 .topnav { display: flex; gap: 22px; margin-left: auto; }
-.topnav a { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); padding: 4px 0; border-bottom: 2px solid transparent; }
+.topnav a { white-space: nowrap; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); padding: 4px 0; border-bottom: 2px solid transparent; }
 .topnav a:hover { color: var(--ink); }
 .topnav a.active { color: var(--accent); border-bottom-color: var(--accent); }
 
@@ -221,11 +221,13 @@ code { font-family: var(--mono); font-size: .85em; background: var(--paper-2); p
 .colophon .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin-top: 10px; font-style: italic; }
 
 /* ===== Màn hình nhỏ ===== */
+@media (max-width: 1240px) { .logo small { display: none; } .topnav { gap: 16px; } .topnav a { font-size: 13px; letter-spacing: .05em; } }
 @media (max-width: 1080px) {
   .sidebar { position: fixed; right: 0; top: var(--header-h); z-index: 15; background: var(--paper); border-left: 1px solid var(--rule); padding: 24px 22px; transform: translateX(105%); transition: .2s; width: 290px; box-shadow: -6px 0 24px rgba(60, 40, 20, .12); }
   .sidebar.open { transform: none; }
   .layout.home .sidebar { display: block; }
-  .menu-btn { display: block; }
+  .menu-btn { display: block; margin-left: auto; }
+  .topnav { display: none; }
 }
 @media (max-width: 760px) {
   body { font-size: 16px; }
