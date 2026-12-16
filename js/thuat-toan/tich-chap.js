@@ -81,7 +81,7 @@ dangKy({
     out.querySelectorAll("td").forEach(td => {
       const v = s.Y[td.dataset.r][td.dataset.c];
       if (v !== null && !td.classList.contains("on"))
-        td.style.background = v >= 0 ? `rgba(43,63,99,${.08 + .6 * v / mx})` : `rgba(232,89,12,${.08 + .6 * -v / mx})`;
+        td.style.background = v >= 0 ? `rgba(140,47,28,${.08 + .6 * v / mx})` : `rgba(63,110,58,${.08 + .6 * -v / mx})`;
       if (v !== null && v / mx > .6) td.style.color = "#fff";
     });
     stage.appendChild(out);

@@ -7,7 +7,7 @@ const LOP_IOU = [
 
 dangKy({
   id: "iou",
-  name: "Đánh giá: IoU và mIoU",
+  name: "Độ đo IoU và mIoU",
   group: "danhgia",
   short: "Tính Pixel Accuracy, IoU từng lớp và mIoU giữa nhãn thật và nhãn dự đoán của mô hình.",
   tuKhoa: "iou miou pixel accuracy danh gia do do jaccard confusion ma tran nham lan",

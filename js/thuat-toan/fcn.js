@@ -65,7 +65,7 @@ dangKy({
   },
 
   draw(stage, s) {
-    const nen = v => v === null || v === undefined ? "" : `rgba(43,63,99,${.06 + .75 * v})`;
+    const nen = v => v === null || v === undefined ? "" : `rgba(140,47,28,${.06 + .75 * v})`;
     const to = (el, M) => el.querySelectorAll("td").forEach(td => {
       const v = M[td.dataset.r][td.dataset.c];
       if (!td.className) { td.style.background = nen(v); if (v > .55) td.style.color = "#fff"; }

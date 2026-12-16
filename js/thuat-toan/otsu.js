@@ -81,12 +81,12 @@ dangKy({
     const mx = Math.max(...h);
     for (let i = 0; i < 256; i++) {
       const bh = h[i] / mx * (H - 20);
-      c.fillStyle = s.t !== undefined && i <= s.t ? "#9fb3d6" : "#2b3f63";
+      c.fillStyle = s.t !== undefined && i <= s.t ? "#d8cbb0" : "#4a4038";
       c.fillRect(i * W / 256, H - 12 - bh, W / 256 + .4, bh);
     }
     if (s.sigma) {
       const mxs = Math.max(...s.sigma.filter(x => x !== null), 1e-9);
-      c.strokeStyle = "#e8590c"; c.lineWidth = 2; c.beginPath();
+      c.strokeStyle = "#8c2f1c"; c.lineWidth = 2; c.beginPath();
       let dau = true;
       s.sigma.forEach((v, i) => {
         if (v === null) return;
@@ -95,20 +95,20 @@ dangKy({
       });
       c.stroke();
       const vach = (t, mau) => { c.strokeStyle = mau; c.lineWidth = 2; c.beginPath(); c.moveTo(t * W / 256, 0); c.lineTo(t * W / 256, H - 12); c.stroke(); };
-      vach(s.t, "#f0b429");
-      vach(s.tStar, "#2f9e44");
+      vach(s.t, "#c08a2b");
+      vach(s.tStar, "#3f6e3a");
     }
-    c.fillStyle = "#667085"; c.font = "10px sans-serif";
+    c.fillStyle = "#6d6257"; c.font = "10px sans-serif";
     c.fillText("0", 1, H - 1); c.fillText("255", W - 20, H - 1);
     cv.style.width = W + "px";
-    const k = khung(cv, "Histogram (xanh đậm) · σ²B (cam) · t (vàng) · t* (lục)");
+    const k = khung(cv, "Histogram (cột) · σ²B (đường đỏ) · t (vàng) · t* (lục)");
     stage.appendChild(k);
     if (s.giai === "hist") return;
 
     // Ảnh nhị phân với ngưỡng hiện tại
     const nhan = new Uint8Array(gray.length);
     gray.forEach((g, p) => { nhan[p] = g > s.t ? 1 : 0; });
-    const mau = [[30, 36, 51], [240, 180, 41]];
+    const mau = [[42, 37, 33], [230, 196, 110]];
     stage.appendChild(khung(canvasTuNhan(nhan, img.w, img.h, mau), s.giai === "xong" ? `Kết quả với t* = ${s.t}` : `Thử ngưỡng t = ${s.t}`));
     stage.appendChild(chuGiai([[mau[0], "Lớp 0: nền (x ≤ t)"], [mau[1], "Lớp 1: đối tượng (x > t)"]]));
   },

@@ -6,6 +6,8 @@ const layout = document.getElementById("layout");
 const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const boDau = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 const tenNgan = a => a.name.split(/[:(]/)[0].trim();
+const soChuong = gid => GROUPS.findIndex(g => g.id === gid) + 1;
+const soMuc = a => `${soChuong(a.group)}.${ALGORITHMS.filter(x => x.group === a.group).indexOf(a) + 1}`;
 
 // ---------- Ảnh đang chọn ----------
 const ANH_MAU_CV = ANH_MAU.map(m => veAnhMau(m, 480, 320));
@@ -13,28 +15,31 @@ const anh = { nguon: ANH_MAU_CV[0], ten: ANH_MAU[0].ten };
 
 // ---------- Menu ----------
 function renderTopNav() {
-  document.getElementById("topnav").innerHTML = GROUPS.map(g => {
-    const dau = ALGORITHMS.find(a => a.group === g.id);
-    return `<a href="#/algo/${dau.id}" data-g="${g.id}"><span class="ic">${g.icon}</span>${g.name}</a>`;
-  }).join("");
+  document.getElementById("topnav").innerHTML = `<a href="#/" data-g="bia">Trang bìa</a>` +
+    GROUPS.map(g => {
+      const dau = ALGORITHMS.find(a => a.group === g.id);
+      return `<a href="#/algo/${dau.id}" data-g="${g.id}">Ch. ${soChuong(g.id)} · ${g.name}</a>`;
+    }).join("") +
+    `<a href="#/so-sanh" data-g="so-sanh">So sánh</a><a href="#/gioi-thieu" data-g="gioi-thieu">Giới thiệu</a>`;
 }
 
 function renderSidebar() {
-  sidebar.innerHTML = `<a class="nav-home" href="#/">⌂ Trang chủ</a>` +
-    GROUPS.map(g => `<div class="nav-group"><div class="nav-title">${g.icon} ${g.name}</div>` +
-      ALGORITHMS.filter(a => a.group === g.id).map(a => `<a class="nav-link" data-id="${a.id}" href="#/algo/${a.id}">${a.name}</a>`).join("") +
+  sidebar.innerHTML = `<div class="toc-title">Mục lục</div><a class="nav-home" href="#/">Trang bìa</a>` +
+    GROUPS.map(g => `<div class="nav-group"><div class="nav-title"><span class="so">${soChuong(g.id)}</span>${g.name}</div>` +
+      ALGORITHMS.filter(a => a.group === g.id).map(a => `<a class="nav-link" data-id="${a.id}" href="#/algo/${a.id}"><span class="so">${soMuc(a)}</span>${tenNgan(a)}</a>`).join("") +
       `</div>`).join("") +
-    `<div class="nav-group"><div class="nav-title">Khác</div>
-      <a class="nav-link" data-id="so-sanh" href="#/so-sanh">So sánh các phương pháp</a>
-      <a class="nav-link" data-id="gioi-thieu" href="#/gioi-thieu">Giới thiệu đồ án</a>
-      <a class="nav-link" data-id="huong-dan" href="#/huong-dan">Hướng dẫn sử dụng</a>
+    `<div class="nav-group"><div class="nav-title"><span class="so">∗</span>Phụ lục</div>
+      <a class="nav-link" data-id="so-sanh" href="#/so-sanh"><span class="so">A</span>So sánh các phương pháp</a>
+      <a class="nav-link" data-id="gioi-thieu" href="#/gioi-thieu"><span class="so">B</span>Giới thiệu đồ án</a>
+      <a class="nav-link" data-id="huong-dan" href="#/huong-dan"><span class="so">C</span>Hướng dẫn sử dụng</a>
     </div>`;
 }
 
 function highlightNav(id) {
   sidebar.querySelectorAll(".nav-link").forEach(a => a.classList.toggle("active", a.dataset.id === id));
   const algo = ALGORITHMS.find(a => a.id === id);
-  document.querySelectorAll("#topnav a").forEach(a => a.classList.toggle("active", !!algo && a.dataset.g === algo.group));
+  const g = algo ? algo.group : (id || "bia");
+  document.querySelectorAll("#topnav a").forEach(a => a.classList.toggle("active", a.dataset.g === g));
 }
 
 // ---------- Bộ định tuyến ----------
@@ -52,20 +57,7 @@ function router() {
   window.scrollTo(0, 0);
 }
 
-// ---------- Trang chủ ----------
-function theSvg(a) {
-  const h = HINH_THE[a.id] || { nen: "#2b3f63", svg: "" };
-  return `<div class="art" style="background:${h.nen}"><svg viewBox="0 0 210 160">${h.svg}</svg></div>`;
-}
-
-function renderCards(loc = "") {
-  const ds = ALGORITHMS.filter(a => !loc || a.group === loc);
-  document.getElementById("cards").innerHTML = ds.map(a => `
-    <a class="card" href="#/algo/${a.id}">${theSvg(a)}
-      <div class="body"><span class="tag">${GROUPS.find(g => g.id === a.group).name}</span>
-      <h3>${a.name}</h3><p>${a.short}</p></div></a>`).join("");
-}
-
+// ---------- Trang bìa ----------
 function timKiem(text) {
   const q = boDau(text.trim());
   if (!q) return [];
@@ -73,49 +65,56 @@ function timKiem(text) {
 }
 
 function renderHome() {
+  const T = THONG_TIN_DO_AN;
   app.innerHTML = `
-    <section class="hero">
-      <h1>Mô phỏng thuật toán phân đoạn ảnh</h1>
-      <p>Nhập tên thuật toán hoặc chọn nhóm để xem cách máy tính chia ảnh thành các vùng có ý nghĩa, từng bước một.</p>
+    <section class="cover">
+      <div class="kicker">${T.hocPhan} · ${T.truong}</div>
+      <h1>Phân đoạn ngữ nghĩa ảnh số</h1>
+      <p class="lead">Một cuốn sách nhỏ có thể chạy được: đọc lý thuyết, rồi xem từng thuật toán làm việc trên ảnh, từng bước một.</p>
+      <div class="meta">${T.sinhVien} · Hướng dẫn: ${T.gvhd} · ${T.nam}</div>
+      <div class="ornament">❦ ❦ ❦</div>
+    </section>
+    <section class="abstract">
+      <h2>Tóm tắt</h2>
+      <p>Phân đoạn ngữ nghĩa là bài toán gán cho <em>mỗi điểm ảnh</em> một nhãn lớp như người, xe, bầu trời. Khác với phân loại ảnh
+      (một nhãn cho cả ảnh) và phát hiện đối tượng (một khung bao cho mỗi vật), phân đoạn ngữ nghĩa cho biết chính xác vật nằm ở những điểm ảnh nào.</p>
+      <p>Tài liệu đi từ các phương pháp truyền thống (ngưỡng, phân cụm, phát triển vùng), qua các khối xây dựng của mạng nơ-ron tích chập
+      (tích chập, tích chập giãn nở, FCN) tới mô hình DeepLab chạy thật trên trình duyệt, và kết thúc bằng các độ đo đánh giá.</p>
       <div class="search-box">
-        <input id="searchInput" placeholder="Ví dụ: otsu, k-means, deeplab, iou…" autocomplete="off">
-        <button class="btn primary" id="searchBtn">Mô phỏng</button>
+        <span>Tra cứu:</span>
+        <input id="searchInput" placeholder="otsu, k-means, deeplab, iou…" autocomplete="off">
         <div class="suggest hidden" id="suggest"></div>
       </div>
-      <div class="chips" id="groupChips">
-        <span class="chip on" data-g="">Tất cả</span>
-        ${GROUPS.map(g => `<span class="chip" data-g="${g.id}">${g.icon} ${g.name}</span>`).join("")}
-      </div>
-      <div class="chips small">
-        ${["otsu", "kmeans", "deeplab", "iou"].map(id => { const a = ALGORITHMS.find(x => x.id === id); return `<a class="chip" href="#/algo/${id}">${tenNgan(a)}</a>`; }).join("")}
+    </section>
+    <section class="chapter-list">
+      <h2>Mục lục</h2>
+      ${GROUPS.map(g => `
+        <div class="chapter">
+          <div class="chapter-head"><span class="num">Chương ${soChuong(g.id)}</span><h3>${g.name}</h3></div>
+          <p class="chapter-desc">${g.mo}</p>
+          ${ALGORITHMS.filter(a => a.group === g.id).map(a => `
+            <a class="toc-row" href="#/algo/${a.id}"><span class="so">${soMuc(a)}</span>
+              <div><h4>${a.name}</h4><p>${a.short}</p></div><span class="go">đọc →</span></a>`).join("")}
+        </div>`).join("")}
+      <div class="chapter">
+        <div class="chapter-head"><span class="num">Phụ lục</span><h3>Thực hành & thông tin</h3></div>
+        <a class="toc-row" href="#/so-sanh"><span class="so">A</span><div><h4>So sánh các phương pháp</h4><p>Chạy Otsu, K-means và DeepLab trên cùng một ảnh.</p></div><span class="go">đọc →</span></a>
+        <a class="toc-row" href="#/gioi-thieu"><span class="so">B</span><div><h4>Giới thiệu đồ án</h4><p>Mục tiêu, công nghệ, cấu trúc mã nguồn.</p></div><span class="go">đọc →</span></a>
+        <a class="toc-row" href="#/huong-dan"><span class="so">C</span><div><h4>Hướng dẫn sử dụng</h4><p>Cách điều khiển mô phỏng và phím tắt.</p></div><span class="go">đọc →</span></a>
       </div>
     </section>
-    <section class="section">
-      <h2>Hiểu phân đoạn ngữ nghĩa qua mô phỏng</h2>
-      <p class="sub">Từ các phương pháp truyền thống đến mạng nơ-ron tích chập và mô hình DeepLab chạy thật.</p>
-      <div class="cards" id="cards"></div>
-    </section>
-    <div class="band"><section class="section">
-      <h2>Tính năng</h2>
-      <p class="sub">Trang web chạy hoàn toàn trên trình duyệt, không cần cài đặt.</p>
-      <div class="features">${TINH_NANG.map(f => `<div class="feature"><div class="ic">${f.ic}</div><h4>${f.ten}</h4><p>${f.mo}</p></div>`).join("")}</div>
-    </section></div>`;
-  renderCards();
+    <section class="howto">
+      <h2>Cách đọc tài liệu này</h2>
+      <ol>${TINH_NANG.map(f => `<li><b>${f.ten}.</b> ${f.mo}</li>`).join("")}</ol>
+    </section>`;
   const inp = document.getElementById("searchInput"), sug = document.getElementById("suggest");
-  const goiY = () => {
+  inp.addEventListener("input", () => {
     const kq = timKiem(inp.value);
     sug.classList.toggle("hidden", !inp.value.trim());
-    sug.innerHTML = kq.length ? kq.map(a => `<a href="#/algo/${a.id}">${a.name}<small>${a.short}</small></a>`).join("")
-      : `<a>Không tìm thấy thuật toán phù hợp</a>`;
-  };
-  inp.addEventListener("input", goiY);
+    sug.innerHTML = kq.length ? kq.map(a => `<a href="#/algo/${a.id}">${soMuc(a)} ${a.name}<small>${a.short}</small></a>`).join("")
+      : `<a>Không tìm thấy mục phù hợp</a>`;
+  });
   inp.addEventListener("keydown", e => { if (e.key === "Enter") { const kq = timKiem(inp.value); if (kq[0]) location.hash = `#/algo/${kq[0].id}`; } });
-  document.getElementById("searchBtn").onclick = () => { const kq = timKiem(inp.value); if (kq[0]) location.hash = `#/algo/${kq[0].id}`; else { inp.focus(); goiY(); } };
-  document.getElementById("groupChips").onclick = e => {
-    const c = e.target.closest(".chip"); if (!c) return;
-    document.querySelectorAll("#groupChips .chip").forEach(x => x.classList.toggle("on", x === c));
-    renderCards(c.dataset.g);
-  };
 }
 
 // ---------- Trang thuật toán ----------
@@ -130,9 +129,9 @@ function renderInput(inp) {
 }
 
 function chonAnhHtml() {
-  return `<div class="field"><label>Ảnh đầu vào</label>
-    <div class="img-pick" id="imgPick"></div>
-    <label class="upload"><input type="file" accept="image/*" id="fileInput"><span>⬆ Tải ảnh từ máy</span></label>
+  return `<div class="field anh"><label>Ảnh đầu vào</label>
+    <div class="img-pick" id="imgPick">
+    <label class="upload"><input type="file" accept="image/*" id="fileInput"><span>Tải ảnh từ máy…</span></label></div>
     <div class="hint" id="anhTen">Đang dùng: ${escapeHtml(anh.ten)}</div></div>`;
 }
 
@@ -149,7 +148,7 @@ function ganChonAnh(khiDoi) {
       document.getElementById("anhTen").textContent = "Đang dùng: " + anh.ten;
       khiDoi();
     };
-    pick.appendChild(t);
+    pick.insertBefore(t, pick.querySelector(".upload"));
   });
   document.getElementById("fileInput").onchange = e => {
     const f = e.target.files[0]; if (!f) return;
@@ -168,40 +167,39 @@ function renderAlgoPage(algo) {
   sim.algo = algo; sim.steps = []; sim.index = -1; sim.data = null;
   const g = GROUPS.find(x => x.id === algo.group);
   app.innerHTML = `
-    <div class="crumb"><span class="dot"></span>${g.name}</div>
+    <div class="crumb">Chương ${soChuong(g.id)} · ${g.name} · Mục ${soMuc(algo)}</div>
     <h1 class="page-title">${algo.name}</h1>
     <p class="page-desc">${algo.short}</p>
     <div class="tabs"><button class="tab on" data-t="sim">Mô phỏng</button><button class="tab" data-t="ly">Lý thuyết</button></div>
     <div id="tabSim">
       <div class="sim-grid">
-        <div class="panel">
+        <div class="panel input-box">
           <h4>Dữ liệu đầu vào</h4>
           <div id="inputForm">${algo.dungAnh ? chonAnhHtml() : ""}${algo.inputs.map(renderInput).join("")}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn primary" id="btnStart">▶ Bắt đầu mô phỏng</button>
-            <button class="btn" id="btnReset">↺ Làm lại</button>
+          <div class="actions">
+            <button class="btn primary" id="btnStart">Bắt đầu mô phỏng</button>
+            <button class="btn" id="btnReset">Làm lại</button>
           </div>
           <div id="loiNhap"></div>
-          <p class="hint" style="font-size:12px;color:var(--muted);margin:12px 0 0">Phím tắt: ← → lùi/tiến một bước, Space tự chạy.</p>
+          <p class="shortcut">Phím tắt: ← → lùi/tiến một bước, Space tự chạy.</p>
         </div>
         <div class="panel">
-          <div class="box-title">Đề bài</div>
           <div class="problem" id="problem"></div>
           <div class="stage" id="stage"></div>
           <div class="controls">
-            <button class="btn small" id="btnFirst" title="Về đầu">⏮</button>
-            <button class="btn small" id="btnPrev" title="Lùi">◀</button>
-            <button class="btn small" id="btnPlay">⏵ Tự chạy</button>
-            <button class="btn small" id="btnNext" title="Tiến">▶</button>
-            <button class="btn small" id="btnLast" title="Đến cuối">⏭</button>
-            <span style="font-size:13px;color:var(--muted)">Tốc độ</span><input type="range" id="speed" min="1" max="10" value="5">
+            <button class="btn small" id="btnFirst" title="Về đầu">⇤</button>
+            <button class="btn small" id="btnPrev" title="Lùi">←</button>
+            <button class="btn small" id="btnPlay">Tự chạy</button>
+            <button class="btn small" id="btnNext" title="Tiến">→</button>
+            <button class="btn small" id="btnLast" title="Đến cuối">⇥</button>
+            <span class="speed-lb">tốc độ</span><input type="range" id="speed" min="1" max="10" value="5">
             <span class="count" id="stepCount">Chưa bắt đầu</span>
           </div>
           <div class="sub-grid">
-            <div><div class="box-title">Mã giả</div><div class="pseudo" id="pseudo"></div></div>
+            <div><div class="box-title">Thuật toán ${soMuc(algo)} (mã giả)</div><div class="pseudo" id="pseudo"></div></div>
             <div><div class="box-title">Nhật ký các bước</div><div class="log" id="log"></div></div>
           </div>
-          <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">Độ phức tạp: ${algo.complexity}</p>
+          <p class="complexity">${algo.complexity}.</p>
         </div>
       </div>
     </div>
@@ -273,8 +271,9 @@ function resetSimulation() {
     const cv = canvasTuRGBA(img.data, img.w, img.h, Math.min(1.25, 300 / img.w));
     if (sim.algo.chonDiem) { cv.classList.add("pick"); cv.style.cursor = "crosshair"; }
     stage.appendChild(khung(cv, "Ảnh đầu vào – nhấn \"Bắt đầu mô phỏng\""));
+    danhSoHinh(stage);
   } else {
-    stage.innerHTML = `<p style="color:var(--muted)">Nhấn <b>▶ Bắt đầu mô phỏng</b> để xem từng bước.</p>`;
+    stage.innerHTML = `<p style="font-style:italic;color:var(--ink-soft)">Nhấn <b>Bắt đầu mô phỏng</b> để xem từng bước.</p>`;
   }
   document.getElementById("log").innerHTML = "";
   highlightLine(-1);
@@ -327,12 +326,19 @@ function goToStep(i) {
   const stage = document.getElementById("stage");
   stage.innerHTML = "";
   sim.algo.draw(stage, s, sim.data);
+  danhSoHinh(stage);
   highlightLine(s.line);
   document.getElementById("log").innerHTML = sim.steps.slice(0, i + 1).map((x, k) => `<div>${k + 1}. ${escapeHtml(x.log)}</div>`).join("");
   const log = document.getElementById("log");
   log.scrollTop = log.scrollHeight;
   updateStepCount();
   if (i === sim.steps.length - 1) dungTuChay();
+}
+
+function danhSoHinh(stage) {
+  stage.querySelectorAll(".view .cap, .grid-cap").forEach((c, k) => {
+    if (c.textContent) c.innerHTML = `<b>Hình ${soMuc(sim.algo)}.${k + 1}.</b> ` + c.innerHTML;
+  });
 }
 
 function highlightLine(n) {
@@ -353,14 +359,14 @@ function toggleAutoPlay() {
     if (sim.index < sim.steps.length - 1) sim.timer = setTimeout(chay, 1100 - 100 * document.getElementById("speed").value);
     else dungTuChay();
   };
-  document.getElementById("btnPlay").textContent = "⏸ Tạm dừng";
+  document.getElementById("btnPlay").textContent = "Tạm dừng";
   sim.timer = setTimeout(chay, 200);
 }
 
 function dungTuChay() {
   clearTimeout(sim.timer); sim.timer = null;
   const b = document.getElementById("btnPlay");
-  if (b) b.textContent = "⏵ Tự chạy";
+  if (b) b.textContent = "Tự chạy";
 }
 
 document.addEventListener("keydown", e => {
@@ -374,18 +380,18 @@ document.addEventListener("keydown", e => {
 function renderSoSanh() {
   sim.algo = null;
   app.innerHTML = `
+    <div class="crumb">Phụ lục A</div>
     <h1 class="page-title">So sánh các phương pháp</h1>
     <p class="page-desc">Chạy các thuật toán trên cùng một ảnh và so sánh kết quả, thời gian xử lý.</p>
     <div class="sim-grid">
-      <div class="panel">
-        <h4>Chọn ảnh</h4>${chonAnhHtml()}
-        <label style="display:flex;gap:6px;align-items:center;font-size:14px;margin-bottom:12px"><input type="checkbox" id="coDeepLab" checked> Chạy cả DeepLab (cần Internet)</label>
-        <button class="btn primary" id="btnCmp">▶ Chạy so sánh</button>
+      <div class="panel input-box">
+        <h4>Chọn ảnh</h4><div id="inputForm">${chonAnhHtml()}</div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:15px;margin-bottom:12px"><input type="checkbox" id="coDeepLab" checked> Chạy cả DeepLab (cần Internet ở lần đầu)</label>
+        <button class="btn primary" id="btnCmp">Chạy so sánh</button>
         <div id="cmpMsg"></div>
       </div>
       <div class="panel">
-        <div class="box-title">Kết quả</div>
-        <div class="cmp-grid" id="cmpGrid"><p style="color:var(--muted)">Nhấn "Chạy so sánh" để bắt đầu.</p></div>
+        <div class="cmp-grid" id="cmpGrid"><p style="font-style:italic;color:var(--ink-soft)">Nhấn "Chạy so sánh" để bắt đầu.</p></div>
         <div id="cmpTable"></div>
       </div>
     </div>`;
@@ -398,9 +404,10 @@ async function chaySoSanh() {
   btn.disabled = true; grid.innerHTML = ""; msg.innerHTML = "";
   const img = layAnh(anh.nguon, 240), dong = [];
   const o = (cv, ten, mo) => {
-    const p = document.createElement("div"); p.className = "panel";
+    const p = document.createElement("figure"); p.className = "fig"; p.style.margin = "0";
+    const so = grid.children.length + 1;
     p.innerHTML = `<h4>${ten}</h4>`; p.appendChild(cv);
-    if (mo) { const d = document.createElement("div"); d.style.cssText = "font-size:12.5px;color:var(--muted);margin-top:6px"; d.innerHTML = mo; p.appendChild(d); }
+    const d = document.createElement("div"); d.className = "cap"; d.innerHTML = `<b>Hình A.${so}.</b> ${mo || ""}`; p.appendChild(d);
     grid.appendChild(p);
   };
   o(canvasTuRGBA(img.data, img.w, img.h), "Ảnh gốc", `${img.w}×${img.h}`);
@@ -410,7 +417,7 @@ async function chaySoSanh() {
   const [r1, t1] = doThoiGian(() => algo("otsu").run({ buoc: "1" }, img));
   const s1 = r1.steps[r1.steps.length - 1];
   const n1 = Uint8Array.from(r1.data.gray, g => g > s1.tStar ? 1 : 0);
-  o(canvasTuNhan(n1, img.w, img.h, [[30, 36, 51], [240, 180, 41]]), "Otsu", `t* = ${s1.tStar} · ${t1.toFixed(0)} ms`);
+  o(canvasTuNhan(n1, img.w, img.h, [[42, 37, 33], [230, 196, 110]]), "Otsu", `t* = ${s1.tStar} · ${t1.toFixed(0)} ms`);
   dong.push(["Otsu", "Ngưỡng", "2 lớp sáng/tối", t1]);
 
   const [r2, t2] = doThoiGian(() => algo("kmeans").run({ k: 4, lapMax: 15, seed: 1 }, img));
@@ -436,10 +443,10 @@ async function chaySoSanh() {
       msg.innerHTML = `<div class="notice err">Không chạy được DeepLab: ${escapeHtml(e.message)}</div>`;
     }
   }
-  document.getElementById("cmpTable").innerHTML = `<table class="stat-table" style="margin-top:16px">
+  document.getElementById("cmpTable").innerHTML = `<table class="stat-table" style="margin-top:26px"><caption style="font-style:italic;margin-bottom:6px">Bảng A.1. Tóm tắt kết quả</caption>
     <tr><th>Phương pháp</th><th>Loại</th><th>Kết quả</th><th>Thời gian</th></tr>
     ${dong.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${escapeHtml(r[2])}</td><td>${r[3].toFixed(0)} ms</td></tr>`).join("")}</table>
-    <p style="font-size:13px;color:var(--muted)">Otsu và K-means chỉ chia ảnh theo màu/độ sáng; DeepLab gán <b>tên lớp</b> cho từng điểm ảnh – đó là khác biệt giữa
+    <p style="font-size:15.5px;margin-top:14px">Otsu và K-means chỉ chia ảnh theo màu/độ sáng; DeepLab gán <b>tên lớp</b> cho từng điểm ảnh – đó là khác biệt giữa
     phân đoạn thông thường và phân đoạn <b>ngữ nghĩa</b>. Thời gian DeepLab không tính lần tải mô hình.</p>`;
   btn.disabled = false;
 }
@@ -449,6 +456,7 @@ function renderGioiThieu() {
   sim.algo = null;
   const T = THONG_TIN_DO_AN;
   app.innerHTML = `
+    <div class="crumb">Phụ lục B</div>
     <h1 class="page-title">Giới thiệu đồ án</h1>
     <p class="page-desc">${T.hocPhan} · ${T.khoa} · ${T.truong}</p>
     <div class="theory">
@@ -457,7 +465,7 @@ function renderGioiThieu() {
         <tr><td>Sinh viên thực hiện</td><td>${T.sinhVien} – MSSV ${T.mssv} – Lớp ${T.lop}</td></tr>
         <tr><td>Giảng viên hướng dẫn</td><td>${T.gvhd}</td></tr>
         <tr><td>Năm thực hiện</td><td>${T.nam}</td></tr>
-        <tr><td>Mã nguồn</td><td><a href="${T.github}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600">${T.github}</a></td></tr>
+        <tr><td>Mã nguồn</td><td><a href="${T.github}" target="_blank" rel="noopener" style="color:var(--accent)">${T.github}</a></td></tr>
       </table>
       <h3>Mục tiêu</h3>
       <ul>
@@ -486,13 +494,14 @@ seg_app.py               chương trình Python (Gradio)</div>
 function renderHuongDan() {
   sim.algo = null;
   app.innerHTML = `
+    <div class="crumb">Phụ lục C</div>
     <h1 class="page-title">Hướng dẫn sử dụng</h1>
     <p class="page-desc">Các bước để xem một thuật toán chạy.</p>
     <div class="theory">
       <ol>
-        <li>Chọn thuật toán ở thanh menu, menu bên trái hoặc gõ tên vào ô tìm kiếm ở trang chủ.</li>
+        <li>Chọn một mục ở <b>Mục lục</b> bên phải (hoặc nút ☰ Mục lục trên điện thoại), thanh chương phía trên, hoặc gõ tên vào ô Tra cứu ở trang bìa.</li>
         <li>Ở khung <b>Dữ liệu đầu vào</b>: chọn ảnh mẫu hoặc tải ảnh từ máy, chỉnh tham số (số cụm K, ngưỡng T, bộ lọc…).</li>
-        <li>Nhấn <b>▶ Bắt đầu mô phỏng</b>. Dùng ◀ ▶ để lùi/tiến từng bước, <b>Tự chạy</b> để xem liên tục, thanh <b>Tốc độ</b> để chỉnh nhanh chậm.</li>
+        <li>Nhấn <b>Bắt đầu mô phỏng</b>. Dùng ← → để lùi/tiến từng bước, <b>Tự chạy</b> để xem liên tục, thanh <b>Tốc độ</b> để chỉnh nhanh chậm.</li>
         <li>Theo dõi dòng mã giả được tô sáng và phần <b>Nhật ký</b> giải thích từng bước.</li>
         <li>Mở tab <b>Lý thuyết</b> để đọc ý tưởng, công thức và ưu nhược điểm.</li>
         <li>Vào <b>So sánh</b> để chạy nhiều phương pháp trên cùng một ảnh.</li>
@@ -512,19 +521,15 @@ function renderHuongDan() {
 function veChanTrang() {
   const T = THONG_TIN_DO_AN;
   document.getElementById("siteFooter").innerHTML = `
-    <div class="ft-tren">
-      <div>
-        <a href="#/" class="logo ft-logo"><span class="logo-mark">▦</span><span>Phân Đoạn Ảnh <small>Mô phỏng thuật toán</small></span></a>
-        <a href="#/gioi-thieu">Giới thiệu đồ án</a>
-        <a href="#/huong-dan">Hướng dẫn sử dụng</a>
-        <a href="#/so-sanh">So sánh phương pháp</a>
-        <a href="${T.github}" target="_blank" rel="noopener">Mã nguồn GitHub</a>
+    <div class="colophon">
+      <div class="orn">❦</div>
+      <p><em>${T.deTai}</em></p>
+      <p>${T.hocPhan} · ${T.khoa} · ${T.truong} · ${T.nam}</p>
+      <p>Sinh viên thực hiện: ${T.sinhVien} (${T.mssv}, ${T.lop}) · Giảng viên hướng dẫn: ${T.gvhd}</p>
+      <div class="links">
+        <a href="#/">Trang bìa</a><a href="#/gioi-thieu">Giới thiệu đồ án</a><a href="#/huong-dan">Hướng dẫn sử dụng</a>
+        <a href="${T.github}" target="_blank" rel="noopener">Mã nguồn trên GitHub</a>
       </div>
-      ${GROUPS.map(g => `<div><h4>${g.name}</h4>${ALGORITHMS.filter(a => a.group === g.id).map(a => `<a href="#/algo/${a.id}">${tenNgan(a)}</a>`).join("")}</div>`).join("")}
-    </div>
-    <div class="ft-duoi">
-      <span>${T.hocPhan} · ${T.khoa} · ${T.truong}</span>
-      <span>SV thực hiện: <b>${T.sinhVien}</b> · GVHD: <b>${T.gvhd}</b> · © ${T.nam}</span>
     </div>`;
 }
 

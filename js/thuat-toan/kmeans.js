@@ -95,7 +95,7 @@ dangKy({
       c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.stroke();
       c.fillStyle = "#000"; c.font = "bold 10px sans-serif"; c.fillText(j + 1, x - 3, y + 3.5);
     });
-    c.fillStyle = "#667085"; c.font = "10px sans-serif"; c.fillText("R →", W - 26, W - 3); c.fillText("↑ G", 3, 11);
+    c.fillStyle = "#6d6257"; c.font = "10px sans-serif"; c.fillText("R →", W - 26, W - 3); c.fillText("↑ G", 3, 11);
     stage.appendChild(khung(cv, "Không gian màu (R, G) và tâm cụm"));
     if (s.nhan) {
       const meanCol = s.C.map(ct => ct.map(Math.round));
