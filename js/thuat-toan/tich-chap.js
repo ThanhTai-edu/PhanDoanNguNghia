@@ -81,8 +81,8 @@ dangKy({
     out.querySelectorAll("td").forEach(td => {
       const v = s.Y[td.dataset.r][td.dataset.c];
       if (v !== null && !td.classList.contains("on"))
-        td.style.background = v >= 0 ? `rgba(140,47,28,${.08 + .6 * v / mx})` : `rgba(63,110,58,${.08 + .6 * -v / mx})`;
-      if (v !== null && v / mx > .6) td.style.color = "#fff";
+        td.style.background = v >= 0 ? `rgba(62,230,193,${.08 + .6 * v / mx})` : `rgba(255,95,162,${.08 + .6 * -v / mx})`;
+      if (v !== null && Math.abs(v) / mx > .6) td.style.color = "#04130f";
     });
     stage.appendChild(out);
   },

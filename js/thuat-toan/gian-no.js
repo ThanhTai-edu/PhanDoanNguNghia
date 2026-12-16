@@ -59,15 +59,15 @@ dangKy({
     tds.forEach(td => { td.style.width = td.style.height = (n > 19 ? 14 : 18) + "px"; });
     const o = (y, x) => (y >= 0 && x >= 0 && y < n && x < n) ? tds[y * n + x] : null;
     if (s.mode === "mot") {
-      for (const [y, x] of s.diem) { const td = o(y, x); if (td) { td.style.background = MAU[0]; td.textContent = "w"; } }
+      for (const [y, x] of s.diem) { const td = o(y, x); if (td) { td.style.background = MAU[0]; td.style.color = "#04130f"; td.textContent = "w"; } }
       for (let y = s.c - s.r; y <= s.c + s.r; y++) for (let x = s.c - s.r; x <= s.c + s.r; x++) {
-        const td = o(y, x); if (td && !td.textContent) td.style.background = "#fff7d6";
+        const td = o(y, x); if (td && !td.textContent) td.style.background = "rgba(255,181,71,.15)";
       }
     } else if (s.mode === "chong") {
       for (const key of s.tap) { const [y, x] = key.split(",").map(Number); const td = o(y, x); if (td) td.style.background = MAU[1]; }
     } else {
       s.nhom.forEach((ds, k) => ds.forEach(([y, x]) => {
-        const td = o(y, x); if (td) { td.style.background = MAU[k]; td.textContent = k + 1; td.style.fontSize = "10px"; }
+        const td = o(y, x); if (td) { td.style.background = MAU[k]; td.style.color = "#04130f"; td.textContent = k + 1; td.style.fontSize = "10px"; }
       }));
     }
     const tam = o(s.c, s.c);

@@ -65,10 +65,10 @@ dangKy({
   },
 
   draw(stage, s) {
-    const nen = v => v === null || v === undefined ? "" : `rgba(140,47,28,${.06 + .75 * v})`;
+    const nen = v => v === null || v === undefined ? "" : `rgba(62,230,193,${.06 + .75 * v})`;
     const to = (el, M) => el.querySelectorAll("td").forEach(td => {
       const v = M[td.dataset.r][td.dataset.c];
-      if (!td.className) { td.style.background = nen(v); if (v > .55) td.style.color = "#fff"; }
+      if (!td.className) { td.style.background = nen(v); if (v > .55) td.style.color = "#04130f"; }
     });
     const x = bangLuoi(s.X, (r, c) => s.i !== undefined && s.U === undefined && r >> 1 === s.i && c >> 1 === s.j ? "hl" : "",
       v => v, "Đầu vào X (8×8)");
@@ -83,11 +83,11 @@ dangKy({
       const lb = bangLuoi(s.L, (r, c) => "", v => v, "Nhãn dự đoán so với nhãn thật");
       lb.querySelectorAll("td").forEach(td => {
         const l = s.L[td.dataset.r][td.dataset.c], t = s.that[td.dataset.r][td.dataset.c];
-        td.style.background = l === t ? (l ? "#95de64" : "#f6ffed") : (l ? "#ff7875" : "#ffd591");
+        td.style.background = l === t ? (l ? "#3ee6c1" : "#1a2633") : (l ? "#ff5f56" : "#ffb547"); if (l || l !== t) td.style.color = "#04130f";
         td.title = l === t ? "đúng" : l ? "dương tính giả" : "âm tính giả";
       });
       stage.appendChild(lb);
-      stage.appendChild(chuGiai([[[149, 222, 100], "đúng – đối tượng"], [[246, 255, 237], "đúng – nền"], [[255, 120, 117], "dự đoán thừa (FP)"], [[255, 213, 145], "bỏ sót (FN)"]]));
+      stage.appendChild(chuGiai([[[62, 230, 193], "đúng – đối tượng"], [[26, 38, 51], "đúng – nền"], [[255, 95, 86], "dự đoán thừa (FP)"], [[255, 181, 71], "bỏ sót (FN)"]]));
     }
   },
 

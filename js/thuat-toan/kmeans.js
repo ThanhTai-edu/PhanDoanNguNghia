@@ -82,7 +82,7 @@ dangKy({
     const W = 220, cv = document.createElement("canvas");
     cv.width = W; cv.height = W;
     const c = cv.getContext("2d");
-    c.fillStyle = "#fff"; c.fillRect(0, 0, W, W);
+    c.fillStyle = "#0b1016"; c.fillRect(0, 0, W, W);
     const N = img.w * img.h, buoc = Math.max(1, Math.floor(N / 1500));
     for (let p = 0; p < N; p += buoc) {
       const mau = s.nhan ? MAU_CUM[s.nhan[p]] : [X[p * 3], X[p * 3 + 1], X[p * 3 + 2]];
@@ -91,11 +91,11 @@ dangKy({
     }
     s.C.forEach((ct, j) => {
       const x = ct[0] / 255 * (W - 8) + 4, y = (1 - ct[1] / 255) * (W - 8) + 4;
-      c.fillStyle = rgbCss(MAU_CUM[j]); c.strokeStyle = "#000"; c.lineWidth = 2;
+      c.fillStyle = rgbCss(MAU_CUM[j]); c.strokeStyle = "#fff"; c.lineWidth = 2;
       c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.stroke();
       c.fillStyle = "#000"; c.font = "bold 10px sans-serif"; c.fillText(j + 1, x - 3, y + 3.5);
     });
-    c.fillStyle = "#6d6257"; c.font = "10px sans-serif"; c.fillText("R →", W - 26, W - 3); c.fillText("↑ G", 3, 11);
+    c.fillStyle = "#8396aa"; c.font = "10px sans-serif"; c.fillText("R →", W - 26, W - 3); c.fillText("↑ G", 3, 11);
     stage.appendChild(khung(cv, "Không gian màu (R, G) và tâm cụm"));
     if (s.nhan) {
       const meanCol = s.C.map(ct => ct.map(Math.round));

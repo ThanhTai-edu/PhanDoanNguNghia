@@ -1,6 +1,6 @@
 // ===== Độ đo đánh giá: Pixel Accuracy, IoU, mIoU =====
 const LOP_IOU = [
-  { ten: "nền", mau: [236, 240, 245] },
+  { ten: "nền", mau: [34, 46, 60] },
   { ten: "người", mau: [255, 133, 102] },
   { ten: "ô tô", mau: [89, 154, 255] }
 ];
@@ -76,8 +76,8 @@ dangKy({
       b.querySelectorAll("td").forEach(td => {
         const r = +td.dataset.r, c = +td.dataset.c, v = M[r][c];
         td.style.background = rgbCss(LOP_IOU[v].mau);
-        td.style.width = td.style.height = "24px";
-        if (laDuDoan && v !== s.that[r][c]) td.style.outline = "2px solid #cf1322";
+        td.style.width = td.style.height = "24px"; td.style.color = "#fff"; td.style.fontWeight = "700";
+        if (laDuDoan && v !== s.that[r][c]) td.style.outline = "2px solid #ff5f56";
         if (s.c !== undefined && !s.miou) {
           const t = s.that[r][c] === s.c, p = s.du[r][c] === s.c;
           td.textContent = t && p ? "∩" : (t || p) ? "∪" : "";
@@ -88,7 +88,7 @@ dangKy({
     };
     stage.appendChild(ve(s.that, "Nhãn thật (ground truth)", false));
     stage.appendChild(ve(s.du, "Nhãn dự đoán", true));
-    stage.appendChild(chuGiai(LOP_IOU.map(L => [L.mau, L.ten]).concat(s.c !== undefined && !s.miou ? [[[255, 255, 255], "∩ = giao (TP), ∪ = phần thêm của hợp"]] : [])));
+    stage.appendChild(chuGiai(LOP_IOU.map(L => [L.mau, L.ten]).concat(s.c !== undefined && !s.miou ? [[[255, 255, 255], "∩ = giao (TP), ∪ = phần còn lại của hợp"]] : [])));
     if (s.kq) {
       const t = document.createElement("table");
       t.className = "stat-table";
