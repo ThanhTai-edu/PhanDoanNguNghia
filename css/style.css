@@ -263,6 +263,9 @@ code { font-family: var(--mono); font-size: .88em; color: var(--cyan); }
   .lab-hero { grid-template-columns: 1fr; }
   .sim-grid { grid-template-columns: 1fr; }
   .input-box { position: relative; top: 0; }
+  .img-pick { max-width: 420px; }
+  #inputForm { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 18px; }
+  #inputForm .field.anh { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   .topnav { display: none; }
